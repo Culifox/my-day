@@ -14,10 +14,11 @@ const MOD_LIST = [
   { id: 'lists', icon: '📝', label: 'Списки' },
   { id: 'wealth', icon: '🫙', label: '52 недели богатства', short: '52 недели' },
   { id: 'invest', icon: '📈', label: 'Инвестиции', short: 'Инвест' },
+  { id: 'funds', icon: '📚', label: 'Фонды', short: 'Фонды' },
 ];
 const MORE = { id: 'more', icon: '☰', label: 'Ещё' };
 const TONES = { habits: '#f9dc6b', tasks: '#cdc8f6', ideas: '#f4b6d9', money: '#b9e6d6', loan: '#bdd3f3',
-  focus: '#cdc8f6', checks: '#fad6b8', bdays: '#f4b6d9', lists: '#b9e6d6', wealth: '#f9dc6b', invest: '#bdd3f3' };
+  focus: '#cdc8f6', checks: '#fad6b8', bdays: '#f4b6d9', lists: '#b9e6d6', wealth: '#f9dc6b', invest: '#bdd3f3', funds: '#b9e6d6' };
 const BAR_MAX = 4;
 const BAR_DEFAULT = ['habits', 'tasks', 'money', 'loan'];
 const WDF = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
@@ -64,6 +65,7 @@ function MODS() {
       count: () => curList() ? curList().items.length : state.lists.length, act: listsAct },
     wealth: { view: viewWealth, add: null, count: () => 0, act: wealthAct },
     invest: { view: viewInvest, add: null, count: () => 0, act: investAct },
+    funds: { view: viewFunds, add: null, count: () => 0 },
     more: { view: viewMore, add: null, count: () => 0, act: moreAct },
   });
 }
@@ -546,27 +548,38 @@ function wealthAct(act, id) {
 }
 
 
-/* ---------- Инвестиции: план на первые $1 000 ----------
-   План собран с ChatGPT (цены закрытия 18.11.2026), это не инвестиционная рекомендация. Перед заявкой сверить цену и баланс у брокера. */
+/* ---------- Инвестиции: упрощённый план на первые $1 000 (горизонт 5 лет) ----------
+   Упрощённый план из 4 фондов без дублей и лишних комиссий (цены закрытия 18.11.2026). Не является инвестиционной рекомендацией. */
 const INV_DATE = '18.11.2026';
 const INV_FUNDS = [
-  { t: 'SCHX', what: 'Крупные компании США', pct: 15, price: 28.73, n: 5, emo: '🇺🇸' },
-  { t: 'SPYM', what: 'Компании из индекса S&P 500', pct: 15, price: 85.97, n: 2, emo: '🏛️' },
-  { t: 'VEA', what: 'Развитые рынки вне США', pct: 18, price: 66.68, n: 3, emo: '🌍' },
-  { t: 'VWO', what: 'Развивающиеся рынки', pct: 7, price: 53.76, n: 1, emo: '🌏' },
-  { t: 'VTWO', what: 'Малые компании США', pct: 5, price: 109.11, n: 0, emo: '🌱', later: 'добавить, когда пай будет близок к 5%, примерно при $2 200' },
-  { t: 'GOVT', what: 'Казначейские облигации США', pct: 20, price: 22.10, n: 9, emo: '🏦' },
-  { t: 'VCSH', what: 'Короткие корпоративные облигации США', pct: 10, price: 77.39, n: 1, emo: '🧾' },
-  { t: 'VTIP', what: 'Короткие казначейские облигации с защитой от инфляции', pct: 5, price: 48.55, n: 1, emo: '🛡️' },
-  { t: 'IAU', what: 'Биржевой траст на физическое золото', pct: 5, price: 69.96, n: 1, emo: '🥇' },
+  { t: 'SCHX', what: 'Крупные компании США (750 гигантов)', pct: 40, price: 28.73, n: 14, emo: '🇺🇸',
+    why: 'Основа портфеля: даёт рост на американском рынке. Пай недорогой, удобно докупать.' },
+  { t: 'VEA', what: 'Развитые рынки вне США (Европа, Япония и др.)', pct: 20, price: 66.68, n: 3, emo: '🌍',
+    why: 'Чтобы не зависеть только от одной страны и экономики США.' },
+  { t: 'GOVT', what: 'Гособлигации США', pct: 33, price: 22.10, n: 15, emo: '🏦',
+    why: 'Защитная подушка на 5-летнем горизонте: смягчает просадки акций.' },
+  { t: 'IAU', what: 'Биржевой траст на физическое золото', pct: 7, price: 69.96, n: 1, emo: '🥇',
+    why: 'Страховка на случай инфляции и кризисов. На первую $1 000 хватает 1 пая.' },
+];
+const INV_EXTRA_FUNDS = [
+  { t: 'SPYM', what: 'Компании из индекса S&P 500 (500 гигантов США)', price: 85.97, emo: '🏛️',
+    note: 'Почти полный дубль SCHX (~90% те же компании). Убрали из плана, чтобы не платить двойную комиссию.' },
+  { t: 'VWO', what: 'Развивающиеся рынки (Китай, Индия, Бразилия и др.)', price: 53.76, emo: '🌏',
+    note: 'Более рискованные рынки. Можно добавить позже, когда портфель вырастет выше $2 500–$3 000.' },
+  { t: 'VTWO', what: 'Малые компании США (индекс Russell 2000)', price: 109.11, emo: '🌱',
+    note: 'Сильнее скачут вверх и вниз. Имеет смысл добавлять примерно от $2 200–$3 000, чтобы 1 пай не перевешивал долю.' },
+  { t: 'VCSH', what: 'Короткие корпоративные облигации США', price: 77.39, emo: '🧾',
+    note: 'Облигации крупных компаний. На сумме до $3 000 проще держать один GOVT и экономить на комиссиях.' },
+  { t: 'VTIP', what: 'Короткие гособлигации США с защитой от инфляции', price: 48.55, emo: '🛡️',
+    note: 'Защита от скачков инфляции в США. Пока хватает одного GOVT, можно рассмотреть при большей сумме.' },
 ];
 const INV_STAGES = [
   { add: 100, total: 100, buy: '1 IAU + 1 GOVT' },
   { add: 200, total: 300, buy: '3 SCHX + 1 VEA' },
-  { add: 200, total: 500, buy: '1 SPYM + 1 VWO + 4 GOVT' },
-  { add: 200, total: 700, buy: '2 SCHX + 1 VEA + 1 VCSH' },
-  { add: 200, total: 900, buy: '1 SPYM + 1 VEA + 2 GOVT' },
-  { add: 100, total: 1000, buy: '2 GOVT + 1 VTIP' },
+  { add: 200, total: 500, buy: '9 GOVT (1 заявка)' },
+  { add: 200, total: 700, buy: '7 SCHX (1 заявка)' },
+  { add: 200, total: 900, buy: '2 VEA + 3 GOVT' },
+  { add: 100, total: 1000, buy: '4 SCHX + 2 GOVT' },
 ];
 const INV_GOAL = 1000;
 const invMoney = n => '$' + String(n.toFixed(2)).replace('.', ',');
@@ -575,18 +588,17 @@ function viewInvest() {
   $('title').textContent = 'Инвестиции';
   const done = new Set(state.invest.done);
   const have = INV_STAGES.reduce((a, st, i) => done.has(i + 1) ? Math.max(a, st.total) : a, 0);
-  const next = INV_STAGES.findIndex((st, i) => !done.has(i + 1));
   let html = finHero({ label: 'План на первые $1 000', num: invInt(have), of: 'из ' + invInt(INV_GOAL) + ' внесено по плану',
     pct: have / INV_GOAL * 100, pill: done.size + ' из ' + INV_STAGES.length + ' этапов', act: 'iinfo', btn: 'О плане' });
-  html += '<div class="stats">' + stat('60%', 'Акции') + stat('35%', 'Облигации') + stat('5%', 'Золото') + '</div>';
+  html += '<div class="stats">' + stat('60%', 'Акции') + stat('33%', 'Облигации') + stat('7%', 'Золото') + '</div>';
   html += '<div class="sub">Покупки по этапам. Нажми на этап, когда купила</div>';
   html += INV_STAGES.map((st, i) => row({ id: 'e' + (i + 1), emo: ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣'][i],
     name: 'Этап ' + (i + 1) + ' · взнос ' + invInt(st.add), meta: st.buy + ' · внесено всего ' + invInt(st.total), on: done.has(i + 1) })).join('');
-  html += '<div class="meta" style="margin:4px 6px 12px;color:var(--muted);font-size:13px">Первый взнос $100, дальше по возможности по $200, последний шаг $100. Если пополнять чаще, переходи к следующему этапу, когда сумма взносов достигнет нужной.</div>';
-  html += '<div class="sub">Целевые доли и паёв по плану на $1 000</div>' + INV_FUNDS.map(f => finRow({ emo: f.emo, name: f.t + ' · ' + f.pct + '%',
-    meta: f.what + ' · пай ' + invMoney(f.price) + (f.later ? ' · ' + f.later : ''), amt: f.n + ' шт' })).join('');
-  html += '<div class="meta" style="margin:14px 6px;color:var(--muted);font-size:12px;line-height:1.4">Цены закрытия за ' + INV_DATE +
-    ', комиссия в расчётах плана $1,50 за заявку на тикер. Перед заявкой сверь цену Ask и баланс у брокера. Это учёт плана, а не инвестиционная рекомендация.</div>';
+  html += '<div class="meta" style="margin:4px 6px 12px;color:var(--muted);font-size:13px">Упрощённый план из 4 фондов: копим на счёте ~$200 и покупаем крупной заявкой, чтобы экономить на комиссиях ($1,50 за заявку). Запасные фонды перенесены в «Ещё → Фонды».</div>';
+  html += '<div class="sub">4 фонда в плане на $1 000</div>' + INV_FUNDS.map(f => finRow({ emo: f.emo, name: f.t + ' · ' + f.pct + '%',
+    meta: f.what + ' · пай ' + invMoney(f.price), amt: f.n + ' шт' })).join('');
+  html += '<div class="meta" style="margin:14px 6px;color:var(--muted);font-size:12px;line-height:1.4">Цены ориентировочные за ' + INV_DATE +
+    ', комиссия $1,50 за заявку на тикер. Перед покупкой сверь цену Ask и свободный остаток у брокера. Это учёт плана, не инвестиционная рекомендация.</div>';
   if (done.size) html += '<button class="ghost" data-act="ireset">Снять все отметки</button>';
   view.innerHTML = html;
 }
@@ -597,9 +609,23 @@ function investAct(act, id) {
     state.invest.done = d.includes(n) ? d.filter(x => x !== n) : d.concat(n).sort((a, b) => a - b);
     buzz('medium'); save(); render();
   } else if (act === 'iinfo') {
-    const t = 'Цель: 60% акции, 35% облигации, 5% золото. Только фонды (ETF). Покупки идут по этапам, по мере пополнения. План собран с ChatGPT и не является инвестиционной рекомендацией.';
+    const t = 'Упрощённый план на 5 лет: 60% акции (SCHX + VEA), 33% облигации (GOVT), 7% золото (IAU). Всего 4 фонда вместо 9, чтобы меньше платить комиссий. Остальные фонды с пояснениями лежат в «Ещё → Фонды».';
     tg && tg.showAlert ? tg.showAlert(t) : alert(t);
   } else if (act === 'ireset') {
     ask('Снять отметки со всех этапов?', ok => { if (!ok) return; state.invest.done = []; save(); render(); });
   }
+}
+function viewFunds() {
+  $('title').textContent = 'Фонды';
+  let html = '<div class="meta" style="margin:4px 6px 14px;color:var(--muted);font-size:13px;line-height:1.4">Справочник фондов (ETF): 4 основных — в текущем плане до $1 000, остальные 5 — запасные «на вырост», чтобы не терять на комиссиях.</div>';
+  html += '<div class="sub">В текущем плане (4 фонда)</div>' + INV_FUNDS.map(f => finRow({
+    emo: f.emo, name: f.t + ' · ' + f.pct + '%',
+    meta: f.what + '. ' + f.why, amt: invMoney(f.price)
+  })).join('');
+  html += '<div class="sub" style="margin-top:16px">Запасные и на вырост (5 фондов)</div>' + INV_EXTRA_FUNDS.map(f => finRow({
+    emo: f.emo, name: f.t,
+    meta: f.what + '. ' + f.note, amt: invMoney(f.price)
+  })).join('');
+  html += '<div class="meta" style="margin:14px 6px;color:var(--muted);font-size:12px;line-height:1.4">Ориентировочные цены закрытия за ' + INV_DATE + '. Справочник для удобства, не инвестиционная рекомендация.</div>';
+  view.innerHTML = html;
 }
