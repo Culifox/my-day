@@ -594,11 +594,7 @@ function viewInvest() {
   html += '<div class="sub">Покупки по этапам. Нажми на этап, когда купила</div>';
   html += INV_STAGES.map((st, i) => row({ id: 'e' + (i + 1), emo: ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣'][i],
     name: 'Этап ' + (i + 1) + ' · взнос ' + invInt(st.add), meta: st.buy + ' · внесено всего ' + invInt(st.total), on: done.has(i + 1) })).join('');
-  html += '<div class="meta" style="margin:4px 6px 12px;color:var(--muted);font-size:13px">Упрощённый план из 4 фондов: копим на счёте ~$200 и покупаем крупной заявкой, чтобы экономить на комиссиях ($1,50 за заявку). Запасные фонды перенесены в «Ещё → Фонды».</div>';
-  html += '<div class="sub">4 фонда в плане на $1 000</div>' + INV_FUNDS.map(f => finRow({ emo: f.emo, name: f.t + ' · ' + f.pct + '%',
-    meta: f.what + ' · пай ' + invMoney(f.price), amt: f.n + ' шт' })).join('');
-  html += '<div class="meta" style="margin:14px 6px;color:var(--muted);font-size:12px;line-height:1.4">Цены ориентировочные за ' + INV_DATE +
-    ', комиссия $1,50 за заявку на тикер. Перед покупкой сверь цену Ask и свободный остаток у брокера. Это учёт плана, не инвестиционная рекомендация.</div>';
+  html += '<div class="meta" style="margin:6px 6px 14px;color:var(--muted);font-size:13px;line-height:1.45">Упрощённый план из 4 фондов (SCHX, VEA, GOVT, IAU): копим ~200 $ и покупаем крупной заявкой, чтобы меньше терять на комиссиях. Описание всех фондов — в «Ещё → Фонды».</div>';
   if (done.size) html += '<button class="ghost" data-act="ireset">Снять все отметки</button>';
   view.innerHTML = html;
 }
@@ -609,7 +605,7 @@ function investAct(act, id) {
     state.invest.done = d.includes(n) ? d.filter(x => x !== n) : d.concat(n).sort((a, b) => a - b);
     buzz('medium'); save(); render();
   } else if (act === 'iinfo') {
-    const t = 'Упрощённый план на 5 лет: 60% акции (SCHX + VEA), 33% облигации (GOVT), 7% золото (IAU). Всего 4 фонда вместо 9, чтобы меньше платить комиссий. Остальные фонды с пояснениями лежат в «Ещё → Фонды».';
+    const t = 'Упрощённый план на 5 лет: 60% акции (SCHX + VEA), 33% облигации (GOVT), 7% золото (IAU). Всего 4 фонда вместо 9, чтобы меньше платить комиссий. Описание всех фондов лежит в «Ещё → Фонды».';
     tg && tg.showAlert ? tg.showAlert(t) : alert(t);
   } else if (act === 'ireset') {
     ask('Снять отметки со всех этапов?', ok => { if (!ok) return; state.invest.done = []; save(); render(); });
@@ -617,15 +613,14 @@ function investAct(act, id) {
 }
 function viewFunds() {
   $('title').textContent = 'Фонды';
-  let html = '<div class="meta" style="margin:4px 6px 14px;color:var(--muted);font-size:13px;line-height:1.4">Справочник фондов (ETF): 4 основных — в текущем плане до $1 000, остальные 5 — запасные «на вырост», чтобы не терять на комиссиях.</div>';
-  html += '<div class="sub">В текущем плане (4 фонда)</div>' + INV_FUNDS.map(f => finRow({
-    emo: f.emo, name: f.t + ' · ' + f.pct + '%',
-    meta: f.what + '. ' + f.why, amt: invMoney(f.price)
-  })).join('');
-  html += '<div class="sub" style="margin-top:16px">Запасные и на вырост (5 фондов)</div>' + INV_EXTRA_FUNDS.map(f => finRow({
+  let html = '<div class="meta" style="margin:4px 6px 14px;color:var(--muted);font-size:13px;line-height:1.45">Краткий справочник фондов (ETF) — просто что внутри и зачем нужен каждый.</div>';
+  html += '<div class="sub">В текущем плане</div>' + INV_FUNDS.map(f => finRow({
     emo: f.emo, name: f.t,
-    meta: f.what + '. ' + f.note, amt: invMoney(f.price)
+    meta: f.what + '. ' + f.why, amt: ''
   })).join('');
-  html += '<div class="meta" style="margin:14px 6px;color:var(--muted);font-size:12px;line-height:1.4">Ориентировочные цены закрытия за ' + INV_DATE + '. Справочник для удобства, не инвестиционная рекомендация.</div>';
+  html += '<div class="sub" style="margin-top:16px">Остальные фонды</div>' + INV_EXTRA_FUNDS.map(f => finRow({
+    emo: f.emo, name: f.t,
+    meta: f.what + '. ' + f.note, amt: ''
+  })).join('');
   view.innerHTML = html;
 }
