@@ -6,21 +6,26 @@ const MOD_LIST = [
   { id: 'habits', icon: '🔥', label: 'Привычки' },
   { id: 'tasks', icon: '✅', label: 'Задачи' },
   { id: 'ideas', icon: '💡', label: 'Контент' },
-  { id: 'money', icon: '💰', label: 'Деньги' },
-  { id: 'loan', icon: '🏠', label: 'Кредит' },
   { id: 'focus', icon: '⏱️', label: 'Помодоро', short: 'Фокус' },
   { id: 'checks', icon: '🔑', label: 'Сделал ли я?', short: 'Сделал?' },
   { id: 'bdays', icon: '🎂', label: 'Дни рождения', short: 'Дни рожд.' },
   { id: 'lists', icon: '📝', label: 'Списки' },
-  { id: 'wealth', icon: '🫙', label: '52 недели богатства', short: '52 недели' },
-  { id: 'invest', icon: '📈', label: 'Инвестиции', short: 'Инвест' },
-  { id: 'funds', icon: '📚', label: 'Фонды', short: 'Фонды' },
 ];
 const MORE = { id: 'more', icon: '☰', label: 'Ещё' };
-const TONES = { habits: '#f9dc6b', tasks: '#cdc8f6', ideas: '#f4b6d9', money: '#b9e6d6', loan: '#bdd3f3',
-  focus: '#cdc8f6', checks: '#fad6b8', bdays: '#f4b6d9', lists: '#b9e6d6', wealth: '#f9dc6b', invest: '#bdd3f3', funds: '#b9e6d6' };
+const TONES = { habits: '#f9dc6b', tasks: '#cdc8f6', ideas: '#f4b6d9',
+  focus: '#cdc8f6', checks: '#fad6b8', bdays: '#f4b6d9', lists: '#b9e6d6' };
+const NAV_SVG = {
+  habits: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.8 3.2 4 4.8 4 8.5a4 4 0 1 1-8 0c0-1.9 1-3.4 2-4.6.2 1.2 1 2 2 2.1-.6-2-.5-4 0-6z"/></svg>',
+  tasks: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.3 2.3 4.7-5"/></svg>',
+  ideas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.2 2.2h4.8c.1-.8.5-1.6 1.2-2.2A6 6 0 0 0 12 3z"/></svg>',
+  focus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6M12 2v3"/></svg>',
+  checks: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7L9 18l-5-5"/></svg>',
+  bdays: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h16v3H4zM6 12h12v6H6zM12 7v5M9 7a3 3 0 0 1 6 0"/></svg>',
+  lists: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+  more: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>'
+};
 const BAR_MAX = 4;
-const BAR_DEFAULT = ['habits', 'tasks', 'money', 'loan'];
+const BAR_DEFAULT = ['habits', 'tasks', 'ideas', 'focus'];
 const WDF = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
 
 const modInfo = id => id === 'more' ? MORE : MOD_LIST.find(m => m.id === id);
@@ -29,7 +34,7 @@ const editing = () => document.body.classList.contains('editing');
 
 function barIds() {
   const b = (state.ui && Array.isArray(state.ui.bar) ? state.ui.bar : BAR_DEFAULT).filter(id => id !== 'more' && modInfo(id));
-  return b.slice(0, BAR_MAX);
+  return (b.length ? b : BAR_DEFAULT).slice(0, BAR_MAX);
 }
 
 let extraReady = false;
@@ -56,16 +61,11 @@ function MODS() {
     habits: { view: viewHabitsList, add: '+ Добавить привычку', onAdd: () => openSheet('habits'), count: () => state.habits.length },
     tasks: { view: viewTasks, add: '+ Добавить задачу', onAdd: () => openSheet('tasks'), count: () => state.tasks.length },
     ideas: { view: viewIdeas, add: '+ Добавить идею', onAdd: () => openSheet('ideas'), count: () => state.ideas.length },
-    money: { view: viewMoney, add: () => finAddLabel(), onAdd: finAdd, count: () => 0, act: finAct },
-    loan: { view: viewLoanTab, add: '+ Внести платёж', onAdd: loanAdd, count: () => 0, act: finAct },
     focus: { view: viewFocus, add: null, count: () => 0, act: focusAct },
     checks: { view: viewChecks, add: '+ Добавить пункт', onAdd: checkForm, count: () => state.checks.length, act: checksAct },
     bdays: { view: viewBdays, add: '+ Добавить день рождения', onAdd: () => bdayForm(), count: () => 0, act: bdaysAct },
     lists: { view: viewLists, add: () => curList() ? '+ Добавить пункт' : '+ Новый список', onAdd: () => curList() ? itemForm() : listForm(),
       count: () => curList() ? curList().items.length : state.lists.length, act: listsAct },
-    wealth: { view: viewWealth, add: null, count: () => 0, act: wealthAct },
-    invest: { view: viewInvest, add: null, count: () => 0, act: investAct },
-    funds: { view: viewFunds, add: null, count: () => 0 },
     more: { view: viewMore, add: null, count: () => 0, act: moreAct },
   });
 }
@@ -85,8 +85,11 @@ function viewMore() {
   $('title').textContent = 'Ещё';
   const bar = barIds();
   view.innerHTML = '<div class="mgrid">' + MOD_LIST.map(m => '<button class="mcard" data-act="go" data-id="' + m.id + '">' +
-    '<span class="mi" style="background:' + TONES[m.id] + '">' + m.icon + '</span><b>' + m.label + '</b>' +
+    '<span class="mi" style="background:' + TONES[m.id] + '">' + (NAV_SVG[m.id] || m.icon) + '</span><b>' + m.label + '</b>' +
     (bar.includes(m.id) ? '<em>на панели</em>' : '') + '</button>').join('') + '</div>' +
+    '<a class="mf-link" href="https://culifox.site/money/" target="_blank" rel="noopener">' +
+    '<div class="mf-link-left"><div class="mf-link-ico">$</div><div><b>Money Flow</b><span>Доходы, расходы, копилка, инвестиции и кредит</span></div></div>' +
+    '<em>Открыть ↗</em></a>' +
     '<button class="ghost" data-act="barset">⚙️ Настроить нижнюю панель</button>';
 }
 function moreAct(act) { if (act === 'barset') openBar(); }
@@ -177,7 +180,6 @@ function viewFocus() {
     '<div class="fbtns"><button class="fsm" data-act="freset" aria-label="Сбросить">■</button>' +
     '<button class="fplay" data-act="fplay" aria-label="' + (r.endAt ? 'Пауза' : 'Старт') + '">' + (r.endAt ? '❚❚' : '▶') + '</button>' +
     '<button class="fsm" data-act="fskip" aria-label="Пропустить">⏭</button></div></div>' +
-    '<div class="sounds">' + SOUNDS.map(s => '<button class="' + (F.sound === s[0] ? 'cur' : '') + '" data-act="fsound" data-id="' + s[0] + '"><i>' + s[1] + '</i>' + s[2] + '</button>').join('') + '</div>' +
     '<div class="stats" style="margin-top:12px">' + stat(String(lg.n), plural(lg.n, 'помидор', 'помидора', 'помидоров') + ' сегодня', 'hot') +
     stat(String(lg.min), 'мин фокуса сегодня') + stat((week / 60).toFixed(1).replace('.', ','), 'ч за 7 дней') + '</div>' +
     '<button class="ghost" data-act="fset">⚙️ ' + F.work + ' / ' + F.short + ' / ' + F.long + ' мин · ' + F.rounds + ' ' + plural(F.rounds, 'круг', 'круга', 'кругов') + '</button>' +

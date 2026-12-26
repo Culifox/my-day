@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Планировщик</title>
+<title>Culifox</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Планировщик">
+<meta name="apple-mobile-web-app-title" content="Culifox">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#eeeef4">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -363,6 +363,16 @@
   .chips button.pick { background: var(--text); color: #fff; }
   .emojis button.pick { background: var(--tone); box-shadow: inset 0 0 0 2px var(--text); }
   .sheet .save { background: var(--text); border-radius: 99px; }
+  .mf-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 0 10px; padding: 14px 16px; border-radius: 24px; background: var(--text); color: #fff; text-decoration: none; }
+  .mf-link-left { display: flex; align-items: center; gap: 12px; }
+  .mf-link-ico { width: 42px; height: 42px; border-radius: 14px; background: #c9d89c; color: var(--text); display: grid; place-items: center; font-weight: 800; font-size: 18px; }
+  .mf-link b { display: block; font-size: 15px; }
+  .mf-link span { display: block; font-size: 12px; opacity: .75; }
+  .mf-link em { font-style: normal; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 99px; background: rgba(255,255,255,.16); }
+  .tabs button .i { display: grid; place-items: center; width: 22px; height: 22px; opacity: .55; transition: all .15s; filter: none; }
+  .tabs button .i svg { width: 20px; height: 20px; display: block; }
+  .tabs button.cur .i { opacity: 1; }
+  .mcard .mi svg { width: 22px; height: 22px; stroke: #1b1b1f; }
 </style>
 </head>
 <body>
@@ -574,7 +584,7 @@ function render() {
   const M = MODS(), m = M[tab] || M.habits;
   const bar = barIds().concat('more'), cur = bar.includes(tab) ? tab : 'more';
   $('tabs').style.gridTemplateColumns = 'repeat(' + bar.length + ', 1fr)';
-  $('tabs').innerHTML = bar.map(id => { const t = modInfo(id); return '<button class="' + (id === cur ? 'cur' : '') + '" data-tab="' + id + '"><span class="i">' + t.icon + '</span>' + (t.short || t.label) + '</button>'; }).join('');
+  $('tabs').innerHTML = bar.map(id => { const t = modInfo(id); return '<button class="' + (id === cur ? 'cur' : '') + '" data-tab="' + id + '"><span class="i">' + ((typeof NAV_SVG !== 'undefined' && NAV_SVG[id]) || t.icon) + '</span>' + (t.short || t.label) + '</button>'; }).join('');
   m.view();
   if (tab !== 'bdays') bdayBanner();
   syncEmptyHint();

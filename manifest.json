@@ -1,6 +1,6 @@
 {
-  "name": "Планировщик",
-  "short_name": "Планировщик",
+  "name": "Culifox",
+  "short_name": "Culifox",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
