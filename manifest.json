@@ -1,6 +1,6 @@
 {
-  "name": "Culifox",
-  "short_name": "Culifox",
+  "name": "My Day",
+  "short_name": "My Day",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

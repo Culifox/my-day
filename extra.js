@@ -5,27 +5,32 @@
 const MOD_LIST = [
   { id: 'habits', icon: '🔥', label: 'Привычки' },
   { id: 'tasks', icon: '✅', label: 'Задачи' },
-  { id: 'ideas', icon: '💡', label: 'Контент' },
+  { id: 'parked', icon: '⏳', label: 'Подвешенные', short: 'Пауза' },
+  { id: 'socials', icon: '📱', label: 'Соцсети', short: 'Соцсети' },
   { id: 'focus', icon: '⏱️', label: 'Помодоро', short: 'Фокус' },
   { id: 'checks', icon: '🔑', label: 'Сделал ли я?', short: 'Сделал?' },
   { id: 'bdays', icon: '🎂', label: 'Дни рождения', short: 'Дни рожд.' },
   { id: 'lists', icon: '📝', label: 'Списки' },
+  { id: 'looks', icon: '👗', label: 'Луки', short: 'Луки' },
 ];
 const MORE = { id: 'more', icon: '☰', label: 'Ещё' };
-const TONES = { habits: '#f9dc6b', tasks: '#cdc8f6', ideas: '#f4b6d9',
-  focus: '#cdc8f6', checks: '#fad6b8', bdays: '#f4b6d9', lists: '#b9e6d6' };
+const TONES = { habits: '#f9dc6b', tasks: '#cdc8f6', parked: '#fad6b8', socials: '#f4b6d9',
+  focus: '#cdc8f6', checks: '#fad6b8', bdays: '#f4b6d9', lists: '#b9e6d6', looks: '#cdc8f6' };
 const NAV_SVG = {
   habits: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.8 3.2 4 4.8 4 8.5a4 4 0 1 1-8 0c0-1.9 1-3.4 2-4.6.2 1.2 1 2 2 2.1-.6-2-.5-4 0-6z"/></svg>',
   tasks: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.3 2.3 4.7-5"/></svg>',
+  parked: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M10 9.5v5M14 9.5v5"/></svg>',
+  socials: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M10 17h4"/></svg>',
   ideas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.2 2.2h4.8c.1-.8.5-1.6 1.2-2.2A6 6 0 0 0 12 3z"/></svg>',
   focus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6M12 2v3"/></svg>',
   checks: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7L9 18l-5-5"/></svg>',
   bdays: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h16v3H4zM6 12h12v6H6zM12 7v5M9 7a3 3 0 0 1 6 0"/></svg>',
   lists: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+  looks: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M21 15l-4.5-4.5L7 19"/></svg>',
   more: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>'
 };
 const BAR_MAX = 4;
-const BAR_DEFAULT = ['habits', 'tasks', 'ideas', 'focus'];
+const BAR_DEFAULT = ['habits', 'tasks', 'socials', 'focus'];
 const WDF = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
 
 const modInfo = id => id === 'more' ? MORE : MOD_LIST.find(m => m.id === id);
@@ -60,12 +65,15 @@ function MODS() {
   return _mods || (_mods = {
     habits: { view: viewHabitsList, add: '+ Добавить привычку', onAdd: () => openSheet('habits'), count: () => state.habits.length },
     tasks: { view: viewTasks, add: '+ Добавить задачу', onAdd: () => openSheet('tasks'), count: () => state.tasks.length },
+    parked: { view: viewParked, add: '+ Подвесить задачу', onAdd: () => parkedForm(), count: () => (state.parked || []).length, act: parkedAct },
+    socials: { view: viewSocials, add: '+ Добавить пост', onAdd: () => socialForm(), count: () => (state.socials || []).length, act: socialsAct },
     ideas: { view: viewIdeas, add: '+ Добавить идею', onAdd: () => openSheet('ideas'), count: () => state.ideas.length },
     focus: { view: viewFocus, add: null, count: () => 0, act: focusAct },
     checks: { view: viewChecks, add: '+ Добавить пункт', onAdd: checkForm, count: () => state.checks.length, act: checksAct },
     bdays: { view: viewBdays, add: '+ Добавить день рождения', onAdd: () => bdayForm(), count: () => 0, act: bdaysAct },
     lists: { view: viewLists, add: () => curList() ? '+ Добавить пункт' : '+ Новый список', onAdd: () => curList() ? itemForm() : listForm(),
       count: () => curList() ? curList().items.length : state.lists.length, act: listsAct },
+    looks: { view: viewLooks, add: null, count: () => 0, act: looksAct },
     more: { view: viewMore, add: null, count: () => 0, act: moreAct },
   });
 }
@@ -87,10 +95,7 @@ function viewMore() {
   view.innerHTML = '<div class="mgrid">' + MOD_LIST.map(m => '<button class="mcard" data-act="go" data-id="' + m.id + '">' +
     '<span class="mi" style="background:' + TONES[m.id] + '">' + (NAV_SVG[m.id] || m.icon) + '</span><b>' + m.label + '</b>' +
     (bar.includes(m.id) ? '<em>на панели</em>' : '') + '</button>').join('') + '</div>' +
-    '<a class="mf-link" href="https://culifox.site/money/" target="_blank" rel="noopener">' +
-    '<div class="mf-link-left"><div class="mf-link-ico">$</div><div><b>Money Flow</b><span>Доходы, расходы, копилка, инвестиции и кредит</span></div></div>' +
-    '<em>Открыть ↗</em></a>' +
-    '<button class="ghost" data-act="barset">⚙️ Настроить нижнюю панель</button>';
+    '<button class="ghost" style="margin-top:12px" data-act="barset">⚙️ Настроить нижнюю панель</button>';
 }
 function moreAct(act) { if (act === 'barset') openBar(); }
 

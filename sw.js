@@ -1,6 +1,6 @@
 // Мгновенное открытие из кэша + тихое обновление в фоне (без белого экрана на iOS/PWA).
-const CACHE = 'my-day-v17';
-const FILES = ['./', 'index.html', 'fin.js', 'extra.js', 'sync.js', 'select.js', 'manifest.json', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'my-day-v18';
+const FILES = ['./', 'index.html', 'fin.js', 'myday-plus.js', 'extra.js', 'sync.js', 'select.js', 'manifest.json', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).catch(() => {}));
